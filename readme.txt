@@ -5,7 +5,7 @@ Requires at least: 4.9
 Tested up to: 7.1
 WC tested up to: 11.1.0
 Requires PHP: 7.1
-Stable tag: 0.7
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,9 @@ Eklentinin çalışabilmesi için woocommerce eklentisi gereklidir. Eklentiyi ak
 2.Siparişler sayfası görünümü
 
 == Changelog ==
+
+= 0.7.1 =
+* T.C. Kimlik No doğrulamasında, 10. hane hesabının ara sonucu negatif çıktığında geçerli numaraların reddedilmesine yol açan hata düzeltildi. Bu doğrulama şu an eklentide etkin olmadığı için mevcut mağazalar etkilenmiyordu. Bildirimi ve düzeltmesi için @omerfatihozdemir3866-cyber'a teşekkürler
 
 = 0.7 =
 * **Bildirimler arka planda gönderiliyor** - Kargo e-postası ve SMS artık sipariş kaydedilirken beklenmiyor; WooCommerce ile gelen Action Scheduler üzerinden birkaç saniye içinde gönderiliyor. SMS servisi yavaş yanıt verdiğinde sipariş kaydı, toplu CSV girişi ve REST API istekleri artık beklemiyor
