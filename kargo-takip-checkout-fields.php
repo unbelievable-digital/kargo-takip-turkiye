@@ -158,7 +158,8 @@ function kargoTR_checkout_validation() {
             // Detailed validation algorithm
             $odd = $tc_no[0] + $tc_no[2] + $tc_no[4] + $tc_no[6] + $tc_no[8];
             $even = $tc_no[1] + $tc_no[3] + $tc_no[5] + $tc_no[7];
-            $digit10 = ($odd * 7 - $even) % 10;
+            // PHP'de % negatif sonuç verebilir (ör. -8 % 10 = -8); +10 ile 0-9 aralığına çekilir.
+            $digit10 = (($odd * 7 - $even) % 10 + 10) % 10;
             $total = ($odd + $even + $tc_no[9]) % 10;
 
             if ($digit10 != $tc_no[9] || $total != $tc_no[10]) {
