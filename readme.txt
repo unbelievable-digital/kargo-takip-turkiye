@@ -2,7 +2,7 @@
 Contributors: zgrkaralar,unbelievabledigital,suhakaralar
 Tags: kargo takip, kargo, woocommerce, dokan, sms
 Requires at least: 4.9
-Tested up to: 7.1
+Tested up to: 7.2
 WC tested up to: 11.1.0
 Requires PHP: 7.1
 Stable tag: 0.7.1
