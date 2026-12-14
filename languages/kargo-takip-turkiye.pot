@@ -41,55 +41,6 @@ msgstr ""
 msgid "%1$s kullanımdan kaldırıldı, kargo bilgisi %2$s firmasına kaydedildi."
 msgstr ""
 
-#: kargo-takip-checkout-fields.php:25
-msgid "Lütfen İl Seçiniz"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:26
-msgid "Lütfen İlçe Seçiniz"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:27
-#: kargo-takip-checkout-fields.php:54
-#: kargo-takip-checkout-fields.php:71
-#: kargo-takip-checkout-fields.php:121
-msgid "Önce İl Seçiniz"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:84
-#: kargo-takip-checkout-fields.php:183
-msgid "TC Kimlik No"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:85
-msgid "11 haneli TC Kimlik Numaranız"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:96
-#: kargo-takip-checkout-fields.php:97
-#: kargo-takip-checkout-fields.php:189
-msgid "Vergi Dairesi"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:104
-#: kargo-takip-checkout-fields.php:105
-#: kargo-takip-checkout-fields.php:190
-msgid "Vergi Numarası"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:125
-msgid "İl"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:126
-msgid "İlçe"
-msgstr ""
-
-#: kargo-takip-checkout-fields.php:156
-#: kargo-takip-checkout-fields.php:165
-msgid "Lütfen geçerli bir TC Kimlik Numarası giriniz."
-msgstr ""
-
 #: kargo-takip-dokan.php:71
 msgid "Kargo Takip Bilgisi"
 msgstr ""

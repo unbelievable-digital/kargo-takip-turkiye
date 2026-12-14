@@ -139,7 +139,6 @@ include 'kargo-takip-wc-api-helper.php';
 include 'kargo-takip-bulk-import.php';
 include 'kargo-takip-status-mapping.php';
 include 'kargo-takip-review-notice.php';
-// include 'kargo-takip-checkout-fields.php'; // Disabled
 include 'kargo-takip-dashboard.php';
 include 'kargo-takip-dokan.php';
 include 'kargo-takip-notification-queue.php';
