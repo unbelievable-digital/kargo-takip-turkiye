@@ -65,6 +65,10 @@ jobs:
       - name: Eklentileri etkinleştir
         run: npx --yes @wordpress/env run cli wp plugin activate --all
 
+      # readme'deki "Tested up to" değeri bu çıktıyla doğrulanır
+      - name: WordPress sürümünü göster
+        run: npx --yes @wordpress/env run cli wp core version
+
       - name: Dokan Lite kur
         run: npx --yes @wordpress/env run cli wp plugin install dokan-lite --activate --force
         continue-on-error: true
