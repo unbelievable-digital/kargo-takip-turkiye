@@ -9,35 +9,78 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-12T20:35:05+00:00\n"
+"POT-Creation-Date: 2026-12-15T10:37:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: WP-CLI 2.7.1\n"
 "X-Domain: kargo-takip-turkiye\n"
 
 #. Plugin Name of the plugin
-#: kargo-takip-turkiye.php
 msgid "Kargo Takip, WooCommerce & Dokan Kargo Takip, SMS ve E-posta"
 msgstr ""
 
 #. Description of the plugin
-#: kargo-takip-turkiye.php
 msgid "WooCommerce ve Dokan siparişlerinize kargo takip bilgisi ekleyin, müşterilerinize otomatik SMS ve e-posta bildirimi gönderin."
 msgstr ""
 
 #. Author of the plugin
-#: kargo-takip-turkiye.php
 msgid "Unbelievable.Digital"
 msgstr ""
 
 #. Author URI of the plugin
-#: kargo-takip-turkiye.php
 msgid "https://unbelievable.digital"
+msgstr ""
+
+#: kargo-takip-address.php:282
+msgid "İl"
+msgstr ""
+
+#: kargo-takip-address.php:283
+msgid "İlçe"
+msgstr ""
+
+#: kargo-takip-address.php:287
+msgid "Mahalle / Köy"
+msgstr ""
+
+#: kargo-takip-address.php:295
+msgid "Sokak, bina ve daire no"
+msgstr ""
+
+#: kargo-takip-address.php:296
+msgid "Sokak / cadde, bina no, daire no"
+msgstr ""
+
+#: kargo-takip-address.php:348
+#: kargo-takip-address.php:558
+msgid "İlçe seçin"
+msgstr ""
+
+#: kargo-takip-address.php:353
+#: kargo-takip-address.php:559
+msgid "Mahalle / köy seçin"
+msgstr ""
+
+#: kargo-takip-address.php:425
+msgid "Teslimat"
+msgstr ""
+
+#: kargo-takip-address.php:425
+msgid "Fatura"
+msgstr ""
+
+#. translators: %s: Fatura veya Teslimat
+#: kargo-takip-address.php:434
+msgid "%s adresi: lütfen ilçeyi listeden seçin."
+msgstr ""
+
+#. translators: %s: Fatura veya Teslimat
+#: kargo-takip-address.php:437
+msgid "%s adresi: lütfen mahalle / köyü listeden seçin."
 msgstr ""
 
 #. translators: 1: deprecated cargo company name, 2: successor cargo company name
 #: kargo-takip-bulk-import.php:228
 #: kargo-takip-wc-api-helper.php:83
-#, php-format
 msgid "%1$s kullanımdan kaldırıldı, kargo bilgisi %2$s firmasına kaydedildi."
 msgstr ""
 
@@ -106,7 +149,6 @@ msgstr ""
 
 #. translators: 1: mapped order status name, 2: whether email was sent (Evet/Hayır), 3: whether SMS was sent (Evet/Hayır)
 #: kargo-takip-status-mapping.php:223
-#, php-format
 msgid "Durum eşlemesi tetiklendi: \"%1$s\" → \"Kargoya Verildi\". E-posta: %2$s, SMS: %3$s"
 msgstr ""
 
@@ -116,60 +158,54 @@ msgstr ""
 
 #. translators: %s: mapped order status name
 #: kargo-takip-status-mapping.php:280
-#, php-format
 msgid "Durum eşlemesi: \"%s\" → \"Kargoya Verildi\""
 msgstr ""
 
 #. translators: %s: number of orders
-#: kargo-takip-turkiye.php:627
-#, php-format
+#: kargo-takip-turkiye.php:715
 msgid "Kargoya verildi(%s)"
 msgid_plural "Kargoya verildi (%s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: kargo-takip-turkiye.php:633
+#: kargo-takip-turkiye.php:721
 msgctxt "WooCommerce Order status"
 msgid "Kargoya Verildi"
 msgstr ""
 
-#: kargo-takip-turkiye.php:663
+#: kargo-takip-turkiye.php:751
 msgid "Kargoya Verildi olarak işaretle"
 msgstr ""
 
-#: kargo-takip-turkiye.php:965
+#: kargo-takip-turkiye.php:1053
 msgid "Kargo firması güncellendi."
 msgstr ""
 
-#: kargo-takip-turkiye.php:972
+#: kargo-takip-turkiye.php:1060
 msgid "Kargo takip kodu güncellendi."
 msgstr ""
 
-#: kargo-takip-turkiye.php:1242
+#: kargo-takip-turkiye.php:1340
 msgid "Kargo bildirim e-postası gönderilemedi: siparişte e-posta adresi yok."
 msgstr ""
 
 #. translators: %s: customer billing email address
-#: kargo-takip-turkiye.php:1250
-#, php-format
+#: kargo-takip-turkiye.php:1349
 msgid "Müşterinin %s e-postasına kargo takip bilgileri gönderilmiştir."
 msgstr ""
 
 #. translators: %s: customer billing email address
-#: kargo-takip-turkiye.php:1257
-#, php-format
+#: kargo-takip-turkiye.php:1356
 msgid "Kargo bildirim e-postası %s adresine gönderilemedi. Sitenizin e-posta ayarlarını kontrol edin."
 msgstr ""
 
 #. translators: 1: cargo company key, 2: tracking number
 #: kargo-takip-wc-api-helper.php:130
-#, php-format
 msgid "Kargo takip numarası güncellendi. Kargo şirketi: %1$s, Takip numarası: %2$s"
 msgstr ""
 
 #. translators: 1: cargo company key, 2: tracking number
 #: kargo-takip-wc-api-helper.php:177
-#, php-format
 msgid "Kargo takip numarası eklendi. Kargo şirketi: %1$s, Takip numarası: %2$s"
 msgstr ""
 
@@ -180,6 +216,5 @@ msgstr ""
 #. translators: %s: Customer first name
 #: mail-template/email-shipment-template.php:30
 #: mail-template/email-shipment-update-template.php:30
-#, php-format
 msgid "Merhaba %s,"
 msgstr ""
