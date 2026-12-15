@@ -42,6 +42,8 @@ kargotr_assert('Kapalıyken ilçe metin kutusu', ($fields['billing_city']['type'
 
 // --- Açıkken ---
 update_option('kargoTR_address_fields', 'yes');
+// Yeni WooCommerce kurulumunda ödeme sayfası blok tabanlıdır; bu testler klasik sayfayı varsayar.
+add_filter('kargoTR_address_block_checkout', '__return_false');
 WC()->countries->locale = null; // ülke ayarları istek başına önbelleğe alınır
 if (!WC()->customer) {
     WC()->customer = new WC_Customer(0, true);
@@ -114,6 +116,7 @@ WC()->customer->set_billing_address_1('Caferağa Mah');
 kargotr_assert('Eşleşen mahallede sokak alanı korunur', kargoTR_address_checkout_value(null, 'billing_address_2') === null);
 
 // --- Blok tabanlı ödeme sayfasında alanlar değişmez ---
+remove_filter('kargoTR_address_block_checkout', '__return_false');
 add_filter('kargoTR_address_block_checkout', '__return_true');
 WC()->countries->locale = null;
 $locale = WC()->countries->get_country_locale();
@@ -121,6 +124,7 @@ kargotr_assert('Blok ödemede TR etiketleri değişmez', !isset($locale['TR']['c
 $fields = WC()->countries->get_address_fields('TR', 'billing_');
 kargotr_assert('Blok ödemede ilçe metin kutusu kalır', ($fields['billing_city']['type'] ?? 'text') !== 'select');
 remove_filter('kargoTR_address_block_checkout', '__return_true');
+add_filter('kargoTR_address_block_checkout', '__return_false');
 WC()->countries->locale = null;
 
 // --- Hezarfen etkinse kapanır ---
