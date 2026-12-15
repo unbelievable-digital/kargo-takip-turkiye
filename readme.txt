@@ -29,6 +29,7 @@ Kargo Takip, WooCommerce siparişlerine kargo firması ve takip numarası ekleme
 * **Tahmini teslimat** - Kargo firmasına göre tahmini teslimat tarihi hesaplanır ve müşteriye bildirilir
 * **HPOS uyumlu** - WooCommerce High-Performance Order Storage ile tam uyumlu
 * **Panel özeti** - Bekleyen ve son 24 saatte kargolanan sipariş sayısı
+* **İl / ilçe / mahalle seçimi** - Ödeme sayfasında ve Hesabım > Adreslerim ekranında Türkiye adresleri listeden seçilir (81 il, 973 ilçe, 73.000+ mahalle ve köy, NVİ verisi). Sokak ve bina no ayrı alana yazılır; siparişe NVİ ilçe ve mahalle kimlikleri de kaydedilir. Genel Ayarlar'dan açılır, klasik ödeme sayfasında çalışır
 
 = Nasıl çalışır? =
 
@@ -76,7 +77,8 @@ A2A Digitalin hazırladı eklentinin kullanım videosu
 [youtube https://www.youtube.com/watch?v=7q-LbmdFH_M]
 
 Eklentiye katkılarından dolayı Ali Osman Yüksel, Sarıgül ve Zafer Çelenk'e teşekkür ederiz.
-Türkiye İl/İlçe veritabanı için emrtnm'ye (https://github.com/emrtnm) teşekkür ederiz.
+Türkiye il, ilçe ve mahalle verisi için Melih Özkara'ya (https://github.com/melihozkara/il-ilce-mahalle-sokak-veritabani) teşekkür ederiz. Veri NVİ adres sorgu sisteminden derlenmiştir.
+Önceki sürümlerdeki il/ilçe veritabanı için emrtnm'ye (https://github.com/emrtnm) teşekkür ederiz.
 
 == Installation ==
 Eklentinin çalışabilmesi için woocommerce eklentisi gereklidir. Eklentiyi aktif ettiğinizde otomatik olarak Siparişlerin içine kargo bölümü eklenecektir.
@@ -87,6 +89,14 @@ Eklentinin çalışabilmesi için woocommerce eklentisi gereklidir. Eklentiyi ak
 2.Siparişler sayfası görünümü
 
 == Changelog ==
+
+= 0.8.0 =
+* **İl / ilçe / mahalle seçimi** - Genel Ayarlar > Adres Alanları'ndan açılabilir (varsayılan kapalı). Türkiye seçiliyken ilçe ve mahalle / köy listeden, aramalı seçilir; sokak, bina ve daire no ayrı ve zorunlu bir alana yazılır. Ödeme sayfasında ve Hesabım > Adreslerim ekranında çalışır. Listede olmayan ilçe veya mahalle gönderilirse sipariş kabul edilmez
+* Siparişe NVİ ilçe ve mahalle kimlikleri kaydedilir (`_kargotr_billing_ilce_id`, `_kargotr_billing_mahalle_id`, teslimat için `_kargotr_shipping_...`)
+* Daha önce büyük harfle veya "Mah" kısaltmasıyla kaydedilmiş adresler listedeki adla eşleştirilir
+* Hezarfen eklentisi etkinse bu özellik çakışmamak için kapalı kalır. Blok tabanlı ödeme sayfası desteği sonraki sürümde
+* Kullanılmayan eski il/ilçe dosyası ve ödeme betiği kaldırıldı
+* Adres verisi için Melih Özkara'ya teşekkürler
 
 = 0.7.1 =
 * T.C. Kimlik No doğrulamasında, 10. hane hesabının ara sonucu negatif çıktığında geçerli numaraların reddedilmesine yol açan hata düzeltildi. Bu doğrulama şu an eklentide etkin olmadığı için mevcut mağazalar etkilenmiyordu. Bildirimi ve düzeltmesi için @omerfatihozdemir3866-cyber'a teşekkürler
