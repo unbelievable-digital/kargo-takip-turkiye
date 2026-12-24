@@ -147,20 +147,17 @@ function kargoTR_address_mahalleler( $state, $ilce_id ) {
     if ( ! kargoTR_address_valid_state( $state ) ) {
         return array();
     }
-    if ( ! isset( $cache[ $state ] ) ) {
-        $file             = kargoTR_address_data_dir() . 'mahalle/' . $state . '.json';
-        $decoded          = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null;
-        $cache[ $state ]  = is_array( $decoded ) ? $decoded : array();
+    $key = $state . '/' . (int) $ilce_id;
+    if ( ! isset( $cache[ $key ] ) ) {
+        $file    = kargoTR_address_data_dir() . 'mahalle/' . $key . '.json';
+        $decoded = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null;
+        $list    = array();
+        foreach ( is_array( $decoded ) ? $decoded : array() as $row ) {
+            $list[ (int) $row[0] ] = $row[1];
+        }
+        $cache[ $key ] = $list;
     }
-    $key = (string) (int) $ilce_id;
-    if ( empty( $cache[ $state ][ $key ] ) ) {
-        return array();
-    }
-    $list = array();
-    foreach ( $cache[ $state ][ $key ] as $row ) {
-        $list[ (int) $row[0] ] = $row[1];
-    }
-    return $list;
+    return $cache[ $key ];
 }
 
 /**
@@ -379,11 +376,18 @@ function kargoTR_address_fields( $fields, $country, $type ) {
     $fields[ $city_key ]['type']    = 'select';
     $fields[ $city_key ]['options'] = kargoTR_address_options( $ilceler, __( 'İlçe seçin', 'kargo-takip-turkiye' ) );
     $fields[ $city_key ]['input_class'][] = 'kargotr-ilce';
+    if ( $ilceler ) {
+        // Betik, sunucunun doldurduğu listeyi yeniden indirmesin diye hangi il için olduğunu bilir.
+        $fields[ $city_key ]['custom_attributes']['data-kargotr-key'] = $state;
+    }
 
     $mahalleler = null === $ilce_id ? array() : kargoTR_address_mahalleler( $state, $ilce_id );
     $fields[ $mah_key ]['type']    = 'select';
     $fields[ $mah_key ]['options'] = kargoTR_address_options( $mahalleler, __( 'Mahalle / köy seçin', 'kargo-takip-turkiye' ) );
     $fields[ $mah_key ]['input_class'][] = 'kargotr-mahalle';
+    if ( $mahalleler ) {
+        $fields[ $mah_key ]['custom_attributes']['data-kargotr-key'] = $state . '|' . $ilceler[ $ilce_id ];
+    }
     unset( $fields[ $mah_key ]['placeholder'] );
 
     return $fields;
@@ -485,21 +489,42 @@ function kargoTR_address_edit_value( $value, $key, $load_address ) {
 add_filter( 'woocommerce_my_account_edit_address_field_value', 'kargoTR_address_edit_value', 10, 3 );
 
 /**
+ * Liste indirilemediği için elle yazılan alan
+ *
+ * Betik, liste dosyası inmediğinde alanı metin kutusuna çevirir ve
+ * {type}_kargotr_manual alanını gönderir. Bu bir güvenlik denetimi değildir;
+ * yalnız bağlantısı kopan müşterinin sipariş verebilmesini sağlar.
+ *
+ * @param string $type billing veya shipping
+ * @return string 'ilce' (ilçe ve mahalle elle), 'mahalle' veya ''
+ */
+function kargoTR_address_manual( $type ) {
+    $key = $type . '_kargotr_manual';
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce denetim kancalarından önce nonce'u doğrular.
+    $value = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_key( wp_unslash( $_POST[ $key ] ) ) : '';
+    return in_array( $value, array( 'ilce', 'mahalle' ), true ) ? $value : '';
+}
+
+/**
  * Gönderilen adresi denetler; hatalar dizi olarak döner
  *
  * @param string $type billing veya shipping
  * @param string $state il kodu
  * @param string $ilce ilçe adı
  * @param string $mahalle mahalle adı
+ * @param string $manual elle yazılan alan: 'ilce', 'mahalle' veya ''
  * @return string[]
  */
-function kargoTR_address_validate( $type, $state, $ilce, $mahalle ) {
+function kargoTR_address_validate( $type, $state, $ilce, $mahalle, $manual = '' ) {
     $label    = 'shipping' === $type ? __( 'Teslimat', 'kargo-takip-turkiye' ) : __( 'Fatura', 'kargo-takip-turkiye' );
     $errors   = array();
     $resolved = kargoTR_address_resolve( $state, $ilce, $mahalle );
 
     if ( ! kargoTR_address_valid_state( $state ) ) {
         return $errors; // İl alanını WooCommerce kendisi denetler.
+    }
+    if ( 'ilce' === $manual || ( 'mahalle' === $manual && null !== $resolved['ilce_id'] ) ) {
+        return $errors; // Liste indirilemedi, müşteri elle yazdı. Boş alanı WooCommerce denetler.
     }
     if ( '' !== (string) $ilce && null === $resolved['ilce_id'] ) {
         /* translators: %s: Fatura veya Teslimat */
@@ -533,7 +558,8 @@ function kargoTR_address_checkout_validation( $data, $errors ) {
             $type,
             isset( $data[ $type . '_state' ] ) ? $data[ $type . '_state' ] : '',
             isset( $data[ $type . '_city' ] ) ? $data[ $type . '_city' ] : '',
-            isset( $data[ $type . '_address_1' ] ) ? $data[ $type . '_address_1' ] : ''
+            isset( $data[ $type . '_address_1' ] ) ? $data[ $type . '_address_1' ] : '',
+            kargoTR_address_manual( $type )
         );
         foreach ( $messages as $message ) {
             $errors->add( 'validation', $message );
@@ -560,7 +586,7 @@ function kargoTR_address_save_validation( $user_id, $load_address ) {
     if ( 'TR' !== $field( 'country' ) ) {
         return;
     }
-    foreach ( kargoTR_address_validate( $load_address, $field( 'state' ), $field( 'city' ), $field( 'address_1' ) ) as $message ) {
+    foreach ( kargoTR_address_validate( $load_address, $field( 'state' ), $field( 'city' ), $field( 'address_1' ), kargoTR_address_manual( $load_address ) ) as $message ) {
         wc_add_notice( $message, 'error' );
     }
 }
@@ -629,6 +655,8 @@ function kargoTR_address_enqueue() {
             'i18n'    => array(
                 'ilce'    => __( 'İlçe seçin', 'kargo-takip-turkiye' ),
                 'mahalle' => __( 'Mahalle / köy seçin', 'kargo-takip-turkiye' ),
+                'loading' => __( 'Yükleniyor…', 'kargo-takip-turkiye' ),
+                'manual'  => __( 'Liste yüklenemedi. Lütfen elle yazın.', 'kargo-takip-turkiye' ),
             ),
         )
     );

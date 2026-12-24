@@ -28,6 +28,22 @@ $mahalleler = kargoTR_address_mahalleler('TR34', $kadikoy);
 kargotr_assert('Caferağa Mahallesi bulunur', in_array('Caferağa Mahallesi', $mahalleler, true));
 kargotr_assert('Geçersiz il kodu boş döner', kargoTR_address_ilceler('TR99') === array() && kargoTR_address_mahalleler('../x', 1) === array());
 
+$mahalle_total = 0;
+$empty_ilce = array();
+foreach ($tr as $code => $il) {
+    foreach ($il['d'] as $row) {
+        $count = count(kargoTR_address_mahalleler($code, $row[0]));
+        $mahalle_total += $count;
+        if (!$count) {
+            $empty_ilce[] = $code . '/' . $row[0];
+        }
+    }
+}
+kargotr_assert('Her ilçenin mahalle dosyası var', empty($empty_ilce), implode(',', $empty_ilce));
+$manifest = json_decode(file_get_contents(kargoTR_address_data_dir() . 'manifest.json'), true);
+kargotr_assert('Mahalle sayısı manifest ile aynı', $mahalle_total === $manifest['mahalle'] && $mahalle_total === 73394, (string) $mahalle_total);
+kargotr_assert('Başka ilin ilçesi boş döner', kargoTR_address_mahalleler('TR06', $kadikoy) === array());
+
 // --- Eşleştirme ---
 $r = kargoTR_address_resolve('TR34', 'KADIKÖY', 'Caferağa Mah');
 kargotr_assert('Büyük harf ve "Mah" kısaltması eşleşir', $r['ilce'] === 'Kadıköy' && $r['mahalle'] === 'Caferağa Mahallesi', wp_json_encode($r));
@@ -68,6 +84,9 @@ kargotr_assert(
         && $fields['billing_address_1']['priority'] < $fields['billing_address_2']['priority']
 );
 
+kargotr_assert('Listelerin hangi il / ilçe için olduğu yazılır', ($fields['billing_city']['custom_attributes']['data-kargotr-key'] ?? '') === 'TR34'
+    && ($fields['billing_address_1']['custom_attributes']['data-kargotr-key'] ?? '') === 'TR34|Kadıköy');
+
 $other = WC()->countries->get_address_fields('DE', 'billing_');
 kargotr_assert('Başka ülkede ilçe metin kutusu kalır', ($other['billing_city']['type'] ?? 'text') !== 'select');
 
@@ -86,6 +105,36 @@ kargotr_assert('Yanlış ilçe reddedilir', count($check(array_merge($base, arra
 kargotr_assert('Yanlış mahalle reddedilir', count($check(array_merge($base, array('billing_address_1' => 'Kızılay Mahallesi')))) === 1);
 kargotr_assert('Başka ülke denetlenmez', $check(array_merge($base, array('billing_country' => 'DE', 'billing_city' => 'Berlin'))) === array());
 
+// --- Liste indirilemezse elle yazılan adres ---
+$typed_mah = array_merge($base, array('billing_address_1' => 'Elle Yazılan Mah.'));
+$typed_all = array_merge($typed_mah, array('billing_city' => 'Elle Yazılan İlçe'));
+$_POST['billing_kargotr_manual'] = 'mahalle';
+kargotr_assert('Elle yazılan mahalle kabul edilir', $check($typed_mah) === array());
+kargotr_assert('Mahalle elle yazılırken yanlış ilçe reddedilir', count($check($typed_all)) === 1);
+$_POST['billing_kargotr_manual'] = 'ilce';
+kargotr_assert('Elle yazılan ilçe kabul edilir', $check($typed_all) === array());
+kargotr_assert('Fatura işareti teslimat adresini etkilemez', kargoTR_address_manual('shipping') === '' && count(kargoTR_address_validate('shipping', 'TR34', 'Yok', 'Yok', kargoTR_address_manual('shipping'))) === 1);
+$_POST['billing_kargotr_manual'] = 'evet';
+kargotr_assert('Geçersiz işaret yok sayılır', count($check($typed_mah)) === 1);
+$_POST['billing_kargotr_manual'] = array('ilce');
+kargotr_assert('Dizi olarak gelen işaret yok sayılır', count($check($typed_mah)) === 1);
+unset($_POST['billing_kargotr_manual']);
+
+$save = function ($manual) {
+    $_POST = array('billing_country' => 'TR', 'billing_state' => 'TR34', 'billing_city' => 'Kadıköy', 'billing_address_1' => 'Elle Yazılan Mah.', 'billing_kargotr_manual' => $manual);
+    wc_clear_notices();
+    kargoTR_address_save_validation(0, 'billing');
+    $count = wc_notice_count('error');
+    wc_clear_notices();
+    $_POST = array();
+    return $count;
+};
+if (!WC()->session) {
+    WC()->initialize_session();
+}
+kargotr_assert('Hesabım: elle yazılan mahalle kabul edilir', $save('mahalle') === 0);
+kargotr_assert('Hesabım: işaret yoksa reddedilir', $save('') === 1);
+
 // --- Sipariş meta'sı ---
 $order = wc_create_order();
 $order->set_billing_country('TR');
@@ -103,6 +152,14 @@ $expected = kargoTR_address_resolve('TR34', 'Kadıköy', 'Caferağa Mahallesi');
 kargotr_assert('Fatura mahalle kimliği yazılır', (int) $order->get_meta('_kargotr_billing_mahalle_id') === $expected['mahalle_id'] && $expected['mahalle_id'] > 0);
 kargotr_assert('Fatura ilçe kimliği yazılır', (int) $order->get_meta('_kargotr_billing_ilce_id') === $kadikoy);
 kargotr_assert('Teslimat mahalle kimliği yazılır', (int) $order->get_meta('_kargotr_shipping_mahalle_id') > 0);
+
+$order = new WC_Order();
+$order->set_billing_country('TR');
+$order->set_billing_state('TR34');
+$order->set_billing_city('Kadıköy');
+$order->set_billing_address_1('Elle Yazılan Mah.');
+kargoTR_address_save_order_meta($order);
+kargotr_assert('Elle yazılan mahallede yalnız ilçe kimliği yazılır', (int) $order->get_meta('_kargotr_billing_ilce_id') === $kadikoy && $order->get_meta('_kargotr_billing_mahalle_id') === '');
 
 // --- Eski kayıtta sokak satırı kaybolmaz ---
 WC()->customer->set_billing_city('Kadıköy');

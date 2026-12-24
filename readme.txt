@@ -92,6 +92,7 @@ Eklentinin çalışabilmesi için woocommerce eklentisi gereklidir. Eklentiyi ak
 
 = 0.8.0 =
 * **İl / ilçe / mahalle seçimi** - Genel Ayarlar > Adres Alanları'ndan açılabilir (varsayılan kapalı). Türkiye seçiliyken ilçe ve mahalle / köy listeden, aramalı seçilir; sokak, bina ve daire no ayrı ve zorunlu bir alana yazılır. Ödeme sayfasında ve Hesabım > Adreslerim ekranında çalışır. Listede olmayan ilçe veya mahalle gönderilirse sipariş kabul edilmez
+* Yavaş bağlantılar için mahalle listeleri ilçe başına küçük dosyalar halinde (çoğu 2 KB'ın altında) indirilir. Liste inerken "Yükleniyor…" yazar; birkaç denemede inmezse müşteri ilçe / mahalleyi elle yazabilir ve sipariş kabul edilir (bu durumda mahalle kimliği kaydedilmeyebilir)
 * Siparişe NVİ ilçe ve mahalle kimlikleri kaydedilir (`_kargotr_billing_ilce_id`, `_kargotr_billing_mahalle_id`, teslimat için `_kargotr_shipping_...`)
 * Daha önce büyük harfle veya "Mah" kısaltmasıyla kaydedilmiş adresler listedeki adla eşleştirilir
 * Hezarfen eklentisi etkinse bu özellik çakışmamak için kapalı kalır. Blok tabanlı ödeme sayfası desteği sonraki sürümde

@@ -11,7 +11,8 @@
  *
  * Output:
  *   assets/address/tr.json            { "TR34": { "n": "İstanbul", "d": [[ilceId, "Adalar"], ...] }, ... }
- *   assets/address/mahalle/TR34.json  { "<ilceId>": [[mahalleId, "Burgazada Mahallesi"], ...], ... }
+ *   assets/address/mahalle/TR34/1103.json  [[mahalleId, "Burgazada Mahallesi"], ...] (one file per ilçe,
+ *                                     so a shopper on a slow connection downloads a few KB, not a whole il)
  *   assets/address/manifest.json      source, commit, data date, counts
  *
  * Ids are NVİ kimlikNo values, so they stay stable across data refreshes.
@@ -114,7 +115,10 @@ for (const il of iller) {
 
     ilceCount += ilceler.length;
     tr[code] = { n: titleTR(il.adi), d: ilceler };
-    fs.writeFileSync(path.join(outDir, 'mahalle', `${code}.json`), JSON.stringify(mahalleByIlce));
+    fs.mkdirSync(path.join(outDir, 'mahalle', code));
+    for (const [ilceId, list] of Object.entries(mahalleByIlce)) {
+        fs.writeFileSync(path.join(outDir, 'mahalle', code, `${ilceId}.json`), JSON.stringify(list));
+    }
 }
 
 fs.writeFileSync(path.join(outDir, 'tr.json'), JSON.stringify(tr));
