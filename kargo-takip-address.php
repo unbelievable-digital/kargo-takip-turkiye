@@ -34,7 +34,8 @@ function kargoTR_address_block_checkout() {
     static $is_block = null;
     if ( null === $is_block ) {
         $page_id  = function_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'checkout' ) : 0;
-        $is_block = $page_id > 0 && has_block( 'woocommerce/checkout', $page_id );
+        // has_block() WordPress 5.0 ile geldi; daha eski sürümlerde blok yoktur
+        $is_block = $page_id > 0 && function_exists( 'has_block' ) && has_block( 'woocommerce/checkout', $page_id );
     }
     return (bool) apply_filters( 'kargoTR_address_block_checkout', $is_block );
 }
