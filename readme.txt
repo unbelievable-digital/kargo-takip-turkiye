@@ -95,7 +95,7 @@ Eklentinin çalışabilmesi için woocommerce eklentisi gereklidir. Eklentiyi ak
 * Yavaş bağlantılar için mahalle listeleri ilçe başına küçük dosyalar halinde (çoğu 2 KB'ın altında) indirilir. Liste inerken "Yükleniyor…" yazar; birkaç denemede inmezse müşteri ilçe / mahalleyi elle yazabilir ve sipariş kabul edilir (bu durumda mahalle kimliği kaydedilmeyebilir)
 * Siparişe NVİ ilçe ve mahalle kimlikleri kaydedilir (`_kargotr_billing_ilce_id`, `_kargotr_billing_mahalle_id`, teslimat için `_kargotr_shipping_...`)
 * Daha önce büyük harfle veya "Mah" kısaltmasıyla kaydedilmiş adresler listedeki adla eşleştirilir
-* Hezarfen eklentisi etkinse bu özellik çakışmamak için kapalı kalır. Blok tabanlı ödeme sayfası desteği sonraki sürümde
+* Adres alanlarını değiştiren başka bir eklenti, tema özelliği veya özel kod kullanıyorsanız bu özellik onları etkileyebilir; açtıktan sonra bir deneme siparişi verin. Blok tabanlı ödeme sayfası desteği sonraki sürümde
 * Kullanılmayan eski il/ilçe dosyası ve ödeme betiği kaldırıldı
 * Adres verisi için Melih Özkara'ya teşekkürler
 

@@ -16,24 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Modül açık mı?
- *
- * Hezarfen aynı alanları değiştirdiği için Hezarfen etkinken modül kapalı kalır.
+ * Modül açık mı? Yalnız ayara bakar.
  *
  * @return bool
  */
 function kargoTR_address_enabled() {
-    $enabled = get_option( 'kargoTR_address_fields', 'no' ) === 'yes' && ! kargoTR_address_conflict();
+    $enabled = get_option( 'kargoTR_address_fields', 'no' ) === 'yes';
     return (bool) apply_filters( 'kargoTR_address_fields_enabled', $enabled );
-}
-
-/**
- * Aynı alanları değiştiren bir eklenti etkin mi?
- *
- * @return bool
- */
-function kargoTR_address_conflict() {
-    return defined( 'WC_HEZARFEN_VERSION' );
 }
 
 /**
@@ -162,7 +151,7 @@ function kargoTR_address_mahalleler( $state, $ilce_id ) {
 
 /**
  * Karşılaştırma için Türkçe küçük harfe çevirir, "Mah", "Mah." ve
- * "Mahallesi" eklerini atar. Hezarfen gibi eklentilerden kalan
+ * "Mahallesi" eklerini atar. Başka eklentilerden kalan
  * "Caferağa Mah" değerleri böylece "Caferağa Mahallesi" ile eşleşir.
  *
  * @param string $value metin

@@ -64,7 +64,7 @@ WC()->countries->locale = null; // ülke ayarları istek başına önbelleğe al
 if (!WC()->customer) {
     WC()->customer = new WC_Customer(0, true);
 }
-kargotr_assert('Hezarfen yokken modül açık', kargoTR_address_enabled());
+kargotr_assert('Ayar açıkken modül açık', kargoTR_address_enabled());
 
 WC()->customer->set_billing_country('TR');
 WC()->customer->set_billing_state('TR34');
@@ -184,7 +184,7 @@ remove_filter('kargoTR_address_block_checkout', '__return_true');
 add_filter('kargoTR_address_block_checkout', '__return_false');
 WC()->countries->locale = null;
 
-// --- Hezarfen etkinse kapanır ---
+// --- Filtreyle kapatma ---
 add_filter('kargoTR_address_fields_enabled', '__return_false');
 WC()->countries->locale = null;
 $fields = WC()->countries->get_address_fields('TR', 'billing_');

@@ -350,15 +350,14 @@ function kargoTR_setting_page() {
                                 <label class="kargotr-toggle-label">
                                     <input type="checkbox" name="kargoTR_address_fields" value="yes"
                                            <?php checked($address_fields_enabled, 'yes'); ?>
-                                           <?php disabled(kargoTR_address_conflict()); ?>
                                            id="kargotr-address-fields">
                                     <strong>İl / İlçe / Mahalle Seçimini Aktif Et</strong>
                                 </label>
-                                <?php if (kargoTR_address_conflict()) : ?>
-                                <input type="hidden" name="kargoTR_address_fields" value="<?php echo esc_attr($address_fields_enabled); ?>">
-                                <?php endif; ?>
                                 <p class="description" style="margin-top: 8px; margin-left: 24px;">
                                     Ödeme sayfasında ve Hesabım &gt; Adreslerim ekranında, Türkiye seçiliyken ilçe ve mahalle / köy listeden seçilir. Sokak, bina ve daire no ayrı bir alana yazılır. Siparişe NVİ ilçe ve mahalle kimlikleri de kaydedilir.
+                                </p>
+                                <p class="description" style="margin-left: 24px; color: #996800;">
+                                    <strong>Açmadan önce:</strong> Ödeme sayfasındaki adres alanlarını değiştiren başka bir eklenti, tema özelliği veya özel kod kullanıyorsanız bu özellik onları etkileyebilir. Açtıktan sonra bir deneme siparişi verin.
                                 </p>
                                 <p class="description" style="margin-left: 24px;">
                                     Yalnız klasik (kısa kodlu) ödeme sayfasında çalışır; blok tabanlı ödeme sayfasında henüz etkisi yoktur.
@@ -366,11 +365,6 @@ function kargoTR_setting_page() {
                                 <?php if (kargoTR_address_block_checkout()) : ?>
                                 <p class="description" style="margin-left: 24px; color: #b32d2e;">
                                     Ödeme sayfanız blok tabanlı. Bu sayfada alanlar değişmez; seçim yalnız Hesabım &gt; Adreslerim ekranında çalışır. Ödeme sayfasında da kullanmak için sayfa içeriğini [woocommerce_checkout] kısa koduyla değiştirin.
-                                </p>
-                                <?php endif; ?>
-                                <?php if (kargoTR_address_conflict()) : ?>
-                                <p class="description" style="margin-left: 24px; color: #b32d2e;">
-                                    Hezarfen eklentisi etkin. Aynı alanları değiştirdiği için bu özellik kapalı tutulur.
                                 </p>
                                 <?php endif; ?>
                                 <p class="description" style="margin-left: 24px;">
