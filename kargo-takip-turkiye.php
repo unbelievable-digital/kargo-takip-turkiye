@@ -142,6 +142,7 @@ include 'kargo-takip-review-notice.php';
 include 'kargo-takip-dashboard.php';
 include 'kargo-takip-dokan.php';
 include 'kargo-takip-notification-queue.php';
+include 'kargo-takip-address.php';
 add_action( 'admin_menu', 'kargoTR_register_admin_menu' );
 function kargoTR_register_admin_menu() {
     $menu_slug = 'kargo-takip-turkiye';
@@ -178,6 +179,7 @@ function kargoTR_register_settings() {
         'kargoTR_async_notifications' => 'yes',
         'kargo_estimated_delivery_days' => '3',
         'kargo_estimated_delivery_enabled' => $defaultValues['select'],
+        'kargoTR_address_fields' => $defaultValues['select'],
     );
 
     // Müşteriye görünen metinler: boş bırakılırsa varsayılan (Türkçe) metin kullanılır
@@ -266,6 +268,7 @@ function kargoTR_setting_page() {
     $retry_interval_option = kargoTR_sanitize_retry_interval(get_option('kargoTR_notification_retry_interval', 15));
     $estimated_days = get_option('kargo_estimated_delivery_days', '3');
     $estimated_delivery_enabled = get_option('kargo_estimated_delivery_enabled', 'no');
+    $address_fields_enabled = get_option('kargoTR_address_fields', 'no');
 
     // Kargo firmalarını al
     $config = include plugin_dir_path(__FILE__) . 'config.php';
@@ -328,6 +331,44 @@ function kargoTR_setting_page() {
                                        value="<?php echo esc_attr($estimated_days); ?>" class="small-text" min="0">
                                 <p class="description">
                                     Sipariş detaylarında tahmini teslimat tarihi otomatik hesaplanırken bu değer (bugün + X gün) kullanılır.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KART: Adres Alanları -->
+                    <div class="kargotr-card">
+                        <div class="kargotr-card-header">
+                            <h2>
+                                <span class="dashicons dashicons-location"></span>
+                                Adres Alanları
+                            </h2>
+                            <p class="description">Türkiye adreslerinde il, ilçe ve mahalle seçimi.</p>
+                        </div>
+                        <div class="kargotr-card-body">
+                            <div class="kargotr-setting-item">
+                                <label class="kargotr-toggle-label">
+                                    <input type="checkbox" name="kargoTR_address_fields" value="yes"
+                                           <?php checked($address_fields_enabled, 'yes'); ?>
+                                           id="kargotr-address-fields">
+                                    <strong>İl / İlçe / Mahalle Seçimini Aktif Et</strong>
+                                </label>
+                                <p class="description" style="margin-top: 8px; margin-left: 24px;">
+                                    Ödeme sayfasında ve Hesabım &gt; Adreslerim ekranında, Türkiye seçiliyken ilçe ve mahalle / köy listeden seçilir. Sokak, bina ve daire no ayrı bir alana yazılır. Siparişe NVİ ilçe ve mahalle kimlikleri de kaydedilir.
+                                </p>
+                                <p class="description" style="margin-left: 24px; color: #996800;">
+                                    <strong>Açmadan önce:</strong> Ödeme sayfasındaki adres alanlarını değiştiren başka bir eklenti, tema özelliği veya özel kod kullanıyorsanız bu özellik onları etkileyebilir. Açtıktan sonra bir deneme siparişi verin.
+                                </p>
+                                <p class="description" style="margin-left: 24px;">
+                                    Yalnız klasik (kısa kodlu) ödeme sayfasında çalışır; blok tabanlı ödeme sayfasında henüz etkisi yoktur.
+                                </p>
+                                <?php if (kargoTR_address_block_checkout()) : ?>
+                                <p class="description" style="margin-left: 24px; color: #b32d2e;">
+                                    Ödeme sayfanız blok tabanlı. Bu sayfada alanlar değişmez; seçim yalnız Hesabım &gt; Adreslerim ekranında çalışır. Ödeme sayfasında da kullanmak için sayfa içeriğini [woocommerce_checkout] kısa koduyla değiştirin.
+                                </p>
+                                <?php endif; ?>
+                                <p class="description" style="margin-left: 24px;">
+                                    Adres verisi: NVİ, <a href="https://github.com/melihozkara/il-ilce-mahalle-sokak-veritabani" target="_blank" rel="noopener noreferrer">Melih Özkara'nın il-ilçe-mahalle veritabanı</a> (<?php echo esc_html(kargoTR_address_data_version()); ?>).
                                 </p>
                             </div>
                         </div>
