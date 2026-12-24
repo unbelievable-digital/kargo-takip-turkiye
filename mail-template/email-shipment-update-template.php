@@ -35,9 +35,10 @@ printf(esc_html__('Merhaba %s,', 'kargo-takip-turkiye'), esc_html($order->get_bi
 <p> Kargo Takip No:<strong><?php echo esc_attr($tracking_code); ?></strong></p>
 <?php
     $cargoTrackingUrl = kargoTR_getCargoTrack($tracking_company, $tracking_code);
-    echo '<a href="'.esc_attr($cargoTrackingUrl).'" target="_blank" rel="noopener noreferrer">';
-
+if ($cargoTrackingUrl !== '') :
 ?>
+
+<a href="<?php echo esc_url($cargoTrackingUrl); ?>" target="_blank" rel="noopener noreferrer">
 
 Kargonuzu izlemek için buraya tıklayın.
 
@@ -45,6 +46,8 @@ Kargonuzu izlemek için buraya tıklayın.
 <br>
 
 </a>
+
+<?php endif; ?>
 
 <?php
 

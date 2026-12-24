@@ -67,6 +67,7 @@ Dokan kullanıyorsanız satıcılar aynı işlemi kendi satıcı panellerindeki 
 * Kargoist
 * Brinks Kargo
 * CDEK
+* Gelal
 * FoodMan Kargo
 * İyi Kargo
 * Postman Kargo
@@ -97,6 +98,7 @@ Eklentinin çalışabilmesi için woocommerce eklentisi gereklidir. Eklentiyi ak
 * Daha önce büyük harfle veya "Mah" kısaltmasıyla kaydedilmiş adresler listedeki adla eşleştirilir
 * Adres alanlarını değiştiren başka bir eklenti, tema özelliği veya özel kod kullanıyorsanız bu özellik onları etkileyebilir; açtıktan sonra bir deneme siparişi verin. Blok tabanlı ödeme sayfası desteği sonraki sürümde
 * Kullanılmayan eski il/ilçe dosyası ve ödeme betiği kaldırıldı
+* **Gelal** kargo firması eklendi. Herkese açık takip sayfası olmadığı için müşteriye firma adı ve takip kodu gösterilir, takip bağlantısı gösterilmez
 * Adres verisi için Melih Özkara'ya teşekkürler
 
 = 0.7.1 =

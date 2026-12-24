@@ -1153,8 +1153,11 @@ function kargoTR_shipment_details($order) {
     if ($estimated_delivery_enabled === 'yes' && !empty($tracking_estimated_date)): ?>
         <h4><?php echo esc_html(kargoTR_text('kargoTR_text_estimated_label')); ?></h4> <?php echo esc_html(date_i18n(get_option('date_format'), strtotime($tracking_estimated_date))); ?>
     <?php endif; ?>
+    <?php $tracking_url = kargoTR_getCargoTrack($tracking_company, $tracking_code); ?>
+    <?php if ($tracking_url !== '') : ?>
     <br>
-    <?php echo '<a href="' . esc_url(kargoTR_getCargoTrack($tracking_company, $tracking_code)) . '" target="_blank" rel="noopener noreferrer">'; echo esc_html(kargoTR_text('kargoTR_text_track_link'));  echo '</a>'; ?>
+    <a href="<?php echo esc_url($tracking_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html(kargoTR_text('kargoTR_text_track_link')); ?></a>
+    <?php endif; ?>
 </div>
 <?php
         }
@@ -1171,6 +1174,9 @@ function kargoTR_add_kargo_button_in_order($actions, $order) {
 
     if (!empty($tracking_code)) {
         $cargoTrackingUrl = kargoTR_getCargoTrack($tracking_company, $tracking_code);
+        if ($cargoTrackingUrl === '') {
+            return $actions;
+        }
         $actions[$action_slug] = array(
             'url' => $cargoTrackingUrl,
             'name' => kargoTR_text('kargoTR_text_account_button'),
@@ -1208,6 +1214,9 @@ function kargoTR_kargo_bildirim_icerik($order, $mailer, $mail_title = false) {
     // Şablon değişkenlerini değiştir (XSS koruması için escape edilmiş)
     $customer_name = esc_html($order->get_billing_first_name() . ' ' . $order->get_billing_last_name());
     $tracking_url = esc_url(kargoTR_getCargoTrack($tracking_company, $tracking_code));
+    if ($tracking_url === '') {
+        $email_template = kargoTR_remove_tracking_url($email_template);
+    }
     $company_name = esc_html(kargoTR_get_company_name($tracking_company));
     $safe_tracking_code = esc_html($tracking_code);
 

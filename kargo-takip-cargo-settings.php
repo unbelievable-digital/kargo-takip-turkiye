@@ -146,9 +146,13 @@ function kargoTR_cargo_setting_page() {
                                     </td>
                                     <td><code><?php echo esc_html($key); ?></code></td>
                                     <td class="url-cell">
+                                        <?php if ($cargo['url'] === ''): ?>
+                                            Takip sayfası yok
+                                        <?php else: ?>
                                         <a href="<?php echo esc_url($cargo['url']); ?>" target="_blank" title="<?php echo esc_attr($cargo['url']); ?>">
                                             <?php echo esc_html(substr($cargo['url'], 0, 40)); ?>...
                                         </a>
+                                        <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php 
