@@ -245,11 +245,15 @@ function kargoTR_getCargoTrack($tracking_company = NULL, $tracking_code = NULL) 
  * Takip adresini kargo firmasının URL kalıbından oluşturur
  * Takip kodu URL'e girmeden önce kodlanır: boşluk, # veya & içeren kodlar bağlantıyı bozuyordu.
  *
- * @param string $base_url firma URL kalıbı
+ * @param string $base_url firma URL kalıbı, takip sayfası olmayan firmada boş
  * @param string $tracking_code takip kodu
- * @return string
+ * @return string takip sayfası yoksa boş
  */
 function kargoTR_build_tracking_url($base_url, $tracking_code) {
+    if (trim((string) $base_url) === '') {
+        return '';
+    }
+
     $encoded_code = rawurlencode(trim((string) $tracking_code));
 
     // URL'de {code} placeholder'ı varsa değiştir
@@ -259,6 +263,23 @@ function kargoTR_build_tracking_url($base_url, $tracking_code) {
 
     // Yoksa sona ekle (geriye uyumluluk)
     return $base_url . $encoded_code;
+}
+
+/**
+ * Takip sayfası olmayan firmalarda {tracking_url} değişkenini şablondan çıkarır
+ * Bağlantı etiketi metniyle, "Takip:" gibi kısa bir ön ek de değişkenle birlikte silinir.
+ *
+ * @param string $template SMS veya e-posta şablonu
+ * @return string
+ */
+function kargoTR_remove_tracking_url($template) {
+    $patterns = array(
+        '~<a\b[^>]*\{tracking_url\}[^>]*>.*?</a>~isu',
+        '~(?:(?:[^\s.,;:!?{}<>]+[ \t]+){0,2}[^\s.,;:!?{}<>]+[ \t]*:[ \t]*)?\{tracking_url\}~u',
+    );
+    $result = preg_replace($patterns, '', $template);
+
+    return $result === null ? str_replace('{tracking_url}', '', $template) : rtrim($result);
 }
 
 /*
@@ -376,9 +397,14 @@ function kargoTR_get_sms_template($order_id, $template) {
     //{company_name} for cargo company name
     //{order_id} for order id
 
+    $tracking_url = kargoTR_getCargoTrack($tracking_company, $tracking_code);
+    if ($tracking_url === '') {
+        $template = kargoTR_remove_tracking_url($template);
+    }
+
     $template = str_replace("{customer_name}", $client_name, $template);
     $template = str_replace("{tracking_number}", $tracking_code, $template);
-    $template = str_replace("{tracking_url}", kargoTR_getCargoTrack($tracking_company, $tracking_code), $template);
+    $template = str_replace("{tracking_url}", $tracking_url, $template);
     $template = str_replace("{company_name}", kargoTR_get_company_name($tracking_company), $template);
     // Sipariş numarası eklentilerinde müşterinin gördüğü numara farklı olabilir
     $template = str_replace("{order_id}", $order->get_order_number(), $template);

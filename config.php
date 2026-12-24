@@ -157,6 +157,12 @@ return array(
             "url" => "https://nerede.scotty.com.tr/kargom-nerede?code=",
             "logo" => "assets/logos/scotty.png"
         ),
+        // Herkese açık takip sayfası yok: müşteriye yalnız firma adı ve takip kodu gösterilir
+        "gelal" => array(
+            "company" => "Gelal",
+            "url" => "",
+            "logo" => "assets/logos/gelal.png"
+        ),
 
     )
 );
