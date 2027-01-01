@@ -23,6 +23,32 @@ if (isset($wp_filter['woocommerce_process_shop_order_meta'])) {
 }
 kargotr_assert('Kaydetme kancası öncelik 45', $priority === 45, 'öncelik: ' . var_export($priority, true));
 
+// --- Tek kayıtta tamamlanan siparişin ilk bildiriminde yeni takip bilgileri görünmeli ---
+$completion_order = kargotr_test_order('processing');
+$seen_tracking = array();
+$on_completed = function ($id) use (&$seen_tracking, $completion_order) {
+    if ($id === $completion_order) {
+        $order = wc_get_order($id);
+        $seen_tracking[] = array($order->get_meta('tracking_company'), $order->get_meta('tracking_code'));
+    }
+};
+// WP-CLI'da yönetim ekranının 40 öncelikli durum kaydını taklit et.
+$complete = function ($id) {
+    wc_get_order($id)->update_status('completed');
+};
+$old_post = $_POST;
+$_POST = array('order_status' => 'wc-completed', 'tracking_company' => 'ptt', 'tracking_code' => '00123');
+add_action('woocommerce_order_status_completed', $on_completed);
+add_action('woocommerce_process_shop_order_meta', $complete, 40);
+do_action('woocommerce_process_shop_order_meta', $completion_order, wc_get_order($completion_order));
+remove_action('woocommerce_process_shop_order_meta', $complete, 40);
+remove_action('woocommerce_order_status_completed', $on_completed);
+$_POST = $old_post;
+
+kargotr_assert('Tamamlandı bildirimi yeni firma ve kodu bir kez görür', $seen_tracking === array(array('ptt', '00123')));
+kargotr_assert('Tamamlandı durumu korunur', wc_get_order($completion_order)->has_status('completed'));
+kargotr_assert('Kargo kaydı 45 önceliğinde tamamlanır', wc_get_order($completion_order)->get_meta('_kargo_takip_timestamp') !== '');
+
 // --- Kargo bilgisi girilince durum değişir ---
 $order_id = kargotr_test_order('processing');
 kargoTR_apply_tracking($order_id, 'ptt', 'TRACK1');
