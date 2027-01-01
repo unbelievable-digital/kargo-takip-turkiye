@@ -1009,17 +1009,59 @@ function kargoTR_general_shipment_details_for_admin($order) {
 }
 
 
+// WooCommerce 40'ta durumu değiştirirken tamamlandı bildirimleri takip bilgilerini okuyabilmeli.
+add_action('woocommerce_process_shop_order_meta', function ($order_id) {
+    if (!isset($_POST['order_status'], $_POST['tracking_company'], $_POST['tracking_code'])
+        || !is_string($_POST['order_status']) || !is_string($_POST['tracking_company'])
+        || !is_string($_POST['tracking_code'])
+        || !in_array(wp_unslash($_POST['order_status']), array('completed', 'wc-completed'), true)) {
+        return;
+    }
+
+    kargoTR_tracking_save_general_details($order_id, true);
+}, 35);
+
 // Öncelik 45: WooCommerce kendi sipariş kaydını 40'ta yapıp durum alanındaki değeri uyguluyor.
 // Daha erken çalışırsak "Kargoya Verildi" durumu hemen ardından geri alınıyor.
 add_action('woocommerce_process_shop_order_meta', 'kargoTR_tracking_save_general_details', 45);
 
-function kargoTR_tracking_save_general_details($ord_id) {
+function kargoTR_tracking_save_general_details($ord_id, $before_completion = false) {
+    static $previous_by_order = array();
+
     // Karşılaştırma temizlenmiş değerle ve katı (!==) yapılır; "0123" → "123" gibi değişiklikler de algılanır
     $posted_company = isset($_POST['tracking_company']) ? wc_clean(wp_unslash($_POST['tracking_company'])) : null;
     $posted_code = isset($_POST['tracking_code']) ? wc_sanitize_textarea(wp_unslash($_POST['tracking_code'])) : null;
+    if ($before_completion) {
+        if ($posted_company === '' || $posted_code === '') {
+            return;
+        }
+
+        $order = wc_get_order($ord_id);
+        if (!$order instanceof WC_Order || $order->has_status('completed')) {
+            return;
+        }
+
+        // Yalnızca metayı kaydet. Not, sayaç ve bildirimler için eski değerleri 45'e taşı.
+        $previous = array();
+        foreach (array('tracking_company' => $posted_company, 'tracking_code' => $posted_code) as $key => $value) {
+            $old_value = (string) $order->get_meta($key, true);
+            if ($old_value !== $value) {
+                $previous[$key] = $old_value;
+                $order->update_meta_data($key, $value);
+            }
+        }
+        if ($previous) {
+            $order->save_meta_data();
+            $previous_by_order[$ord_id] = $previous;
+        }
+        return;
+    }
+
+    $previous = $previous_by_order[$ord_id] ?? array();
+    unset($previous_by_order[$ord_id]);
     $posted_date = isset($_POST['tracking_estimated_date']) ? wc_clean(wp_unslash($_POST['tracking_estimated_date'])) : null;
 
-    kargoTR_apply_tracking($ord_id, $posted_company, $posted_code, $posted_date);
+    kargoTR_apply_tracking($ord_id, $posted_company, $posted_code, $posted_date, $previous);
 }
 
 /**
@@ -1030,17 +1072,18 @@ function kargoTR_tracking_save_general_details($ord_id) {
  * @param string|null $company  kargo firması anahtarı (null = dokunma)
  * @param string|null $code     takip kodu (null = dokunma)
  * @param string|null $date     tahmini teslimat tarihi (null = dokunma)
+ * @param array       $previous tamamlanmadan önce kaydedilen alanların eski değerleri
  * @return bool bildirim tetiklendi mi
  */
-function kargoTR_apply_tracking($order_id, $company, $code, $date = null) {
+function kargoTR_apply_tracking($order_id, $company, $code, $date = null, $previous = array()) {
     $order = wc_get_order($order_id);
     if (!$order instanceof WC_Order) {
         return false;
     }
 
     // HPOS uyumlu meta okuma
-    $tracking_company = $order->get_meta('tracking_company', true);
-    $tracking_code = $order->get_meta('tracking_code', true);
+    $tracking_company = $previous['tracking_company'] ?? $order->get_meta('tracking_company', true);
+    $tracking_code = $previous['tracking_code'] ?? $order->get_meta('tracking_code', true);
     $tracking_estimated_date = $order->get_meta('tracking_estimated_date', true);
 
     $mail_send_general_option = get_option('mail_send_general');
@@ -1051,17 +1094,21 @@ function kargoTR_apply_tracking($order_id, $company, $code, $date = null) {
     $meta_updated = false;
 
     if ($company !== null && $company !== (string) $tracking_company) {
-        $order->update_meta_data('tracking_company', $company);
+        if (!isset($previous['tracking_company'])) {
+            $order->update_meta_data('tracking_company', $company);
+            $meta_updated = true;
+        }
         $note = __("Kargo firması güncellendi.", 'kargo-takip-turkiye');
         $tracking_changed = true;
-        $meta_updated = true;
     }
 
     if ($code !== null && $code !== (string) $tracking_code) {
-        $order->update_meta_data('tracking_code', $code);
+        if (!isset($previous['tracking_code'])) {
+            $order->update_meta_data('tracking_code', $code);
+            $meta_updated = true;
+        }
         $note = __("Kargo takip kodu güncellendi.", 'kargo-takip-turkiye');
         $tracking_changed = true;
-        $meta_updated = true;
     }
 
     if ($date !== null && $date !== (string) $tracking_estimated_date) {
